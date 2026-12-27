@@ -72,8 +72,8 @@ Update this block when the real commands differ.
 
 ## How to work with me (Gregorio)
 
-- Talk a decision through before writing code for it. If something isn't covered by the plan or an ADR, propose it and wait.
-- Stop after each step of a phase for review. Don't chain several steps in one go.
+- Make small, reversible choices yourself and say afterwards what you chose and why. Talk a decision through first only when it changes the goal, the method or the published results, or is hard to undo.
+- Carry on from one step to the next on a new branch, committing and pushing as you go. Still ask before merging to `main`, publishing or deleting anything.
 - A new structural decision becomes a new ADR (`docs/decisions/NNNN-short-title.md`, copied from `docs/decisions/template.md`, and listed in `docs/decisions/README.md`).
 - When scope or order changes, update `docs/plan.md` in the same PR.
 - Prefer small PRs, one per task from the phase checklist.
