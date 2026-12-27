@@ -10,6 +10,7 @@ import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 
+import geopandas as gpd
 import numpy as np
 import pandas as pd
 import yaml
@@ -126,10 +127,8 @@ def _expandir(layer: dict, versions: dict) -> list[tuple[dict, int | None]]:
     return out
 
 
-def capa(layer: dict, year: int | None, cfg: dict, out: Path) -> dict:
-    """Write one layer's tiles; return its etapas.json entry."""
-    import pyogrio
-
+def capa(layer: dict, year: int | None, cfg: dict) -> tuple[dict, gpd.GeoDataFrame]:
+    """The etapas.json entry of one layer, and the table behind its tiles."""
     from bogota_pop.ingest.sources import load_sources
 
     values = layer["values"]
@@ -161,12 +160,14 @@ def capa(layer: dict, year: int | None, cfg: dict, out: Path) -> dict:
         "period": layer["period"],
         "minzoom": layer["minzoom"],
         "maxzoom": layer["maxzoom"],
-        "file": f"{layer['id']}.pmtiles",
+        "file": f"{layer.get('tiles', layer['id'])}.pmtiles",
         "geometry": "line" if layer["level"] == "segmento" else "polygon",
     }
     for k in ("range", "series", "parameter", "network_version"):
         if k in layer:
             entry[k] = layer[k]
+    if "tiles" in layer:
+        entry["source_layer"] = layer["tiles"]
     revisar(entry)
     valor = datos[layer["style_field"]].dropna()
     # Years of one series share their classes, so a colour means the same in every year.
@@ -190,22 +191,43 @@ def capa(layer: dict, year: int | None, cfg: dict, out: Path) -> dict:
     vig = load_sources()
     entry["vigencia"] = {s: vig[s].vigencia for s in layer["sources"]}
     entry["attribution"] = "; ".join(cfg["attribution"][c] for c in layer["credit"])
-    path = out / entry["file"]
+    return entry, datos
+
+
+def juntar(partes: list[tuple[dict, gpd.GeoDataFrame]]) -> gpd.GeoDataFrame:
+    """One table for the layers of one file. They must be public and have the same shapes."""
+    if len(partes) > 1 and not all(e["public"] for e, _ in partes):
+        raise ValueError("a layer that is not public cannot share a file")
+    todo = partes[0][1]
+    for e, g in partes[1:]:
+        if not (g.index.equals(todo.index) and g.geometry.geom_equals(todo.geometry).all()):
+            raise ValueError(f"{e['id']}: its shapes differ from the rest of the file")
+        nuevas = g.drop(columns=["geometry", "segment_id"], errors="ignore")
+        if set(nuevas) & set(todo):
+            raise ValueError(f"{e['id']}: repeats a field of the file")
+        todo = todo.join(nuevas)
+    return todo
+
+
+def _trabajo(args) -> list[dict]:
+    """Write one tile file; return the entries of its layers."""
+    import pyogrio
+
+    capas, cfg, out = args
+    partes = [capa(c, y, cfg) for c, y in capas]
+    e = partes[0][0]
+    path = out / e["file"]
     path.unlink(missing_ok=True)
     pyogrio.write_dataframe(
-        datos.to_crs(3857),
+        juntar(partes).to_crs(3857),
         path,
         driver="PMTiles",
-        layer=layer["id"],
+        layer=path.stem,
         dataset_options={
-            "MINZOOM": layer["minzoom"], "MAXZOOM": layer["maxzoom"], "MAX_SIZE": 4_000_000,
+            "MINZOOM": e["minzoom"], "MAXZOOM": e["maxzoom"], "MAX_SIZE": 4_000_000,
         },
     )  # fmt: skip
-    return entry
-
-
-def _trabajo(args) -> dict:
-    return capa(*args)
+    return [entry for entry, _ in partes]
 
 
 def run(out: Path = OUT, workers: int = 4) -> dict:
@@ -214,11 +236,19 @@ def run(out: Path = OUT, workers: int = 4) -> dict:
 
     cfg = yaml.safe_load(ETAPAS_YAML.read_text(encoding="utf-8"))
     out.mkdir(parents=True, exist_ok=True)
-    jobs = [
-        (c, y, cfg, out) for layer in cfg["layers"] for c, y in _expandir(layer, cfg["versions"])
-    ]
+    archivos: dict[str, list] = {}
+    orden = []
+    for layer in cfg["layers"]:
+        for c, y in _expandir(layer, cfg["versions"]):
+            archivos.setdefault(c.get("tiles", c["id"]), []).append((c, y))
+            orden.append(c["id"])
     with ProcessPoolExecutor(workers) as pool:
-        entries = list(pool.map(_trabajo, jobs))
+        hechas = list(pool.map(_trabajo, [(capas, cfg, out) for capas in archivos.values()]))
+    por_id = {e["id"]: e for grupo in hechas for e in grupo}
+    entries = [por_id[i] for i in orden]
+    for viejo in out.glob("*.pmtiles"):
+        if viejo.stem not in archivos:
+            viejo.unlink()
     commit = subprocess.run(
         ["git", "rev-parse", "--short=7", "HEAD"], capture_output=True, text=True, check=True
     ).stdout.strip()
@@ -230,4 +260,4 @@ def run(out: Path = OUT, workers: int = 4) -> dict:
         "layers": entries,
     }
     (out / "etapas.json").write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
-    return {e["file"]: (out / e["file"]).stat().st_size for e in entries}
+    return {f"{a}.pmtiles": (out / f"{a}.pmtiles").stat().st_size for a in archivos}

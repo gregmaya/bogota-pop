@@ -1,5 +1,9 @@
 # Changelog · Registro de cambios
 
+## v0.1.5 (2026-12-27)
+
+- The two 2018 block layers share one map file, which saves 14 MB. A layer that is not public can never share a file with a public one. No figure changed. · Las dos capas de manzanas de 2018 comparten un archivo y ahorran 14 MB. Una capa que no es pública nunca puede compartir archivo con una pública. Ninguna cifra cambió.
+
 ## v0.1.4 (2026-12-27)
 
 - The street step also writes a private table of which streets each census block's people live on, for project work. No published figure changed. · El paso de calles también escribe una tabla privada con las calles donde vive la gente de cada manzana censal, para uso en proyectos. Ninguna cifra publicada cambió.

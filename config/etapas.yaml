@@ -50,6 +50,7 @@ versions:
 
 layers:
   - id: poblacion_2018_manzanas
+    tiles: censo_2018_manzanas
     input: data/processed/2026/manzanas.parquet
     filter: censo
     level: manzana
@@ -87,6 +88,7 @@ layers:
     maxzoom: 15
 
   - id: densidad_2018_manzanas
+    tiles: censo_2018_manzanas
     input: data/processed/2026/manzanas.parquet
     filter: censo
     level: manzana
