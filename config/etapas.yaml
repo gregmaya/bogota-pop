@@ -19,11 +19,33 @@ attribution:
 text:
   rango: &rango
     es: >-
-      El rango es nuestro, no oficial. Sale de medir cuánto fallaron estimaciones parecidas
+      El rango lo calculamos nosotros. Sale de medir cuánto fallaron estimaciones parecidas
       cuando se compararon con el censo de 2018: el valor real quedó dentro unas 8 de cada 10 veces.
     en: >-
-      The range is ours, not official. It comes from measuring how far similar estimates missed
+      We worked out the range ourselves. It comes from measuring how far similar estimates missed
       when compared with the 2018 census: the real value fell inside about 8 times in 10.
+
+# Both splits of the 2026 total are published, each under its own name (ADR-0014). The first is
+# the atlas default. A layer with `versions` becomes one layer per version listed.
+versions:
+  oficial:
+    suffix: ""
+    column: ""
+    title: {es: "proyección oficial", en: "official projection"}
+    note:
+      es: Cada zona suma lo que dice la proyección oficial.
+      en: Every zone adds up to the official projection.
+  viviendas:
+    suffix: _viviendas
+    column: _viv
+    title: {es: "nuestra estimación por viviendas construidas", en: "our estimate from homes built"}
+    note:
+      es: >-
+        Estimación propia, no oficial. Solo el total de la ciudad es oficial; las viviendas
+        construidas desde 2018 deciden cuánta gente hay en cada zona.
+      en: >-
+        Our own estimate, not an official one. Only the city total is official; homes built since
+        2018 decide how many people each zone has.
 
 layers:
   - id: poblacion_2018_manzanas
@@ -101,6 +123,7 @@ layers:
   - id: poblacion_2026_manzanas
     input: data/processed/2026/manzanas.parquet
     filter: estimado
+    versions: [oficial, viviendas]
     level: manzana
     status: estimated
     period: {start: 2026, end: 2026}
@@ -108,7 +131,7 @@ layers:
     range: {low: bajo, high: alto}
     privacy: viviendas_2026
     style_field: personas
-    title: {es: "Personas por manzana en 2026 (estimación)", en: "People per block in 2026 (estimate)"}
+    title: {es: "Personas por manzana en 2026 ({version})", en: "People per block in 2026 ({version})"}
     description:
       es: Nuestra estimación de cuántas personas viven hoy en cada manzana, con un rango probable.
       en: Our estimate of how many people live in each block today, with a likely range.
@@ -148,6 +171,7 @@ layers:
   - id: poblacion_2026_calles
     input: data/processed/2026/segments_pop.parquet
     filter: calles
+    versions: [oficial, viviendas]
     level: segmento
     status: estimated
     network_version: v3
@@ -159,7 +183,7 @@ layers:
     range: {low: bajo, high: alto}
     privacy: viviendas_2026
     style_field: personas_100m
-    title: {es: "Personas que viven en cada calle en 2026 (estimación)", en: "People living on each street in 2026 (estimate)"}
+    title: {es: "Personas que viven en cada calle en 2026 ({version})", en: "People living on each street in 2026 ({version})"}
     description:
       es: Personas que viven a lo largo de cada tramo, por cada 100 metros de calle.
       en: People living along each stretch, per 100 metres of street.
@@ -247,5 +271,52 @@ layers:
     unit: {es: "personas", en: "people"}
     sources: [dane_sdp_proyecciones_poblacion, sdp_proyecciones_upz_base2005, sdp_upz]
     credit: [proyeccion]
+    minzoom: 9
+    maxzoom: 13
+
+  - id: poblacion_zonas_2026_viviendas
+    year: 2026
+    input: data/processed/2026/zonas.parquet
+    filter: zonas
+    level: upz
+    status: estimated
+    period: {start: 2026, end: 2026}
+    values: {nombre: nombre, personas: personas_viv, bajo: personas_viv_bajo, alto: personas_viv_alto}
+    range: {low: bajo, high: alto}
+    style_field: personas
+    title:
+      es: "Personas por zona en 2026 (nuestra estimación por viviendas construidas)"
+      en: "People per zone in 2026 (our estimate from homes built)"
+    description:
+      es: Nuestra estimación de personas por zona de planeamiento (UPZ), con un rango probable.
+      en: Our estimate of people per planning zone (UPZ), with a likely range.
+    method:
+      es: >-
+        Estimación propia, no oficial. Partimos del censo de 2018 y sumamos o restamos según las
+        viviendas construidas o perdidas desde entonces. Solo el total de la ciudad es oficial.
+      en: >-
+        Our own estimate, not an official one. We start from the 2018 census and add or subtract
+        for homes built or lost since then. Only the city total is official.
+    method_extra: *rango
+    plain:
+      title: {es: "¿Cuánta gente vive en esta zona?", en: "How many people live in this zone?"}
+      about:
+        es: Nuestra estimación. Compárela con la cifra oficial de la misma zona.
+        en: Our estimate. Compare it with the official figure for the same zone.
+      caution:
+        es: Las viviendas construidas sin registro no se ven, así que puede quedarse corta.
+        en: Homes built without being registered are invisible to it, so it can fall short.
+      headline: value
+    review:
+      es: ¿Dónde se aparta más de la cifra oficial?
+      en: Where does it differ most from the official figure?
+    unit: {es: "personas", en: "people"}
+    sources:
+      - dane_mgn_cnpv2018_manzana
+      - dane_sdp_proyecciones_poblacion
+      - uaecd_predio
+      - uaecd_predio_2019
+      - sdp_upz
+    credit: [censo, proyeccion, catastro]
     minzoom: 9
     maxzoom: 13

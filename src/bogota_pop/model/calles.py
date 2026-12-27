@@ -77,19 +77,21 @@ def run() -> dict:
     out = out_dir(hoy)
     medidas = ["personas_2018", f"personas_{hoy}", f"personas_{hoy}_viv",
                "viviendas_2018", f"viviendas_{hoy}"]  # fmt: skip
+    # Same split of the 2018 guess made without seeing block counts, for tests by street.
+    todas = [*medidas, "personas_2018_oculta"]
     lot = pd.read_parquet(private_dir(hoy) / "lotes.parquet")
     a = gpd.read_parquet(out / "manzanas.parquet").set_index("area_id")
     a = a.rename(columns={"TP27_PERSO": "personas_2018", "TVIVIENDA": "viviendas_2018"})
-    a[medidas] = a[medidas].fillna(0)
+    a[todas] = a[todas].fillna(0)
 
     # What the lots hold, plus blocks whose people have no lot.
-    resto = a[medidas] - lot.groupby("area_id")[medidas].sum().reindex(a.index).fillna(0)
+    resto = a[todas] - lot.groupby("area_id")[todas].sum().reindex(a.index).fillna(0)
     resto = resto[resto.gt(0.01).any(axis=1)].clip(lower=0)
-    vivos = lot[lot[medidas].gt(0).any(axis=1)].set_index("LOTCODIGO")
+    vivos = lot[lot[todas].gt(0).any(axis=1)].set_index("LOTCODIGO")
     geo = gpd.read_parquet(HARM / "lotes.parquet", columns=["LOTCODIGO", "geometry"])
     geo = geo.set_index("LOTCODIGO").geometry.reindex(vivos.index)
     formas = pd.concat([geo, a.geometry.reindex(resto.index)])
-    valores = pd.concat([vivos[[*medidas, "area_id"]], resto.assign(area_id=resto.index)])
+    valores = pd.concat([vivos[[*todas, "area_id"]], resto.assign(area_id=resto.index)])
 
     calles = gpd.read_parquet(c["red"], columns=["segment_id", "length_m", "geometry"])
     r = reparto_a_calles(
@@ -100,14 +102,18 @@ def run() -> dict:
         max_m=c["distancia_max_m"],
     )
     v = valores.loc[r["id"]]
-    piezas = v[medidas].mul(r["parte"].to_numpy(), axis=0).reset_index(drop=True)
+    piezas = v[todas].mul(r["parte"].to_numpy(), axis=0).reset_index(drop=True)
     piezas["segment_id"] = r["segment_id"].to_numpy()
     piezas["zona"] = v["area_id"].map(a["zona"]).to_numpy()
-    t = piezas.groupby("segment_id")[medidas].sum()
+    t = piezas.groupby("segment_id")[todas].sum()
     zona = (
         piezas.groupby(["segment_id", "zona"])[f"personas_{hoy}"].sum()
         .reset_index().sort_values(f"personas_{hoy}").groupby("segment_id")["zona"].last()
     )  # fmt: skip
+
+    prueba = t[["personas_2018", "personas_2018_oculta"]].reset_index()
+    prueba.to_parquet(out / "prueba_calles.parquet", index=False)
+    t = t[medidas]
 
     v3 = pd.read_parquet(c["ids_v3"], columns=["segment_id", "urbano"])
     urb = v3.loc[v3["urbano"], "segment_id"]
@@ -116,11 +122,12 @@ def run() -> dict:
     faltan = urb[~urb.isin(t["segment_id"])]
     t = pd.concat([t, pd.DataFrame({"segment_id": faltan})], ignore_index=True)
     t.insert(1, "network_version", c["version"])
+    t["zona"] = t["segment_id"].map(zona)
     t["urbano"] = t["segment_id"].isin(urb)
 
     # Ranges: 2018 splits a known block count; today adds the zone's own error.
     en_zona, en_seccion, err = rangos.leer(out / "rangos.json")
-    z = t["segment_id"].map(zona)
+    z = t["zona"]
     anios = hoy - cfg["anio_censo"]
     for m in medidas[:3]:
         est = t[m].fillna(0)
@@ -204,6 +211,10 @@ def diccionario(columnas, hoy: int) -> dict:
         "urbano": {
             "es": "Dentro del perímetro urbano",
             "en": "Inside the urban perimeter",
+        },
+        "zona": {
+            "es": "Zona (UPZ) de la mayoría de sus residentes; 53 reúne 53 y 54",
+            "en": "Zone (UPZ) of most of its residents; 53 joins 53 and 54",
         },
         "publicable": {
             "es": "Falso si el dato se apoya en menos de 4 viviendas: no se publica",

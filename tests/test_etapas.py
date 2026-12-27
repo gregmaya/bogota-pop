@@ -61,10 +61,20 @@ def test_blocks_shown_by_2026_layers_go_through_the_privacy_rule() -> None:
 
 
 def test_years_share_a_series_and_the_census_year_has_no_range() -> None:
-    capas = dict((y, c) for c, y in etapas._expandir(CAPAS["poblacion_zonas"]))
+    capas = dict((y, c) for c, y in etapas._expandir(CAPAS["poblacion_zonas"], {}))
     assert len({c["id"] for c in capas.values()}) == len(capas) == 4
     assert "range" not in capas[2018]
     assert capas[2035]["range"] == {"low": "bajo", "high": "alto"}
+
+
+def test_our_estimate_is_never_named_official() -> None:
+    capas = etapas._expandir(CAPAS["poblacion_2026_calles"], CFG["versions"])
+    (oficial, _), (propia, _) = capas
+    assert oficial["title"]["en"].endswith("(official projection)")
+    assert "our estimate" in propia["title"]["en"]
+    assert "nuestra estimación" in propia["title"]["es"]
+    assert propia["values"]["personas_100m"] == "personas_2026_viv_100m"
+    assert oficial["id"] != propia["id"]
 
 
 def test_colour_classes_start_at_zero_and_rise() -> None:

@@ -17,7 +17,7 @@ The model keeps both versions, side by side, in every table:
 - `personas_2026`: every zone matches its official projection, as ADR-0008 says.
 - `personas_2026_viv`: only the city total is official. Homes built since 2018 decide how it is split.
 
-Each has its own range, measured on its own past misses. Public maps show the version named in `config/model.yaml` (`publicacion.version`). It stays `oficial` until Gregorio chooses, because changing it amends ADR-0008.
+Each has its own range, measured on its own past misses. Both go to the atlas, each under its own name: "official projection" and "our estimate from homes built". The official one is the default until Gregorio chooses otherwise.
 
 ## Alternatives considered
 

@@ -8,7 +8,7 @@ The full plan lives in `docs/plan.md`. Decisions live in `docs/decisions/` as AD
 
 - Phase: **2, MVP estimate** (update this line when a phase closes). `v0.1.0` covers blocks, zones and street segments; H3 and the review against satellite images are pending. Phase 0 closed 2026-11-15, tagged `v0.0.1`.
 - Work is tracked in GitHub milestones (one per phase) and issues #1–#11; each issue's checklist mirrors the phase tasks in `docs/plan.md`. Tick both when a step is done.
-- Open decision: which 2026 version public maps show (ADR-0014, `publicacion.version` in `config/model.yaml`)
+- Open decision: which 2026 version the atlas shows first (ADR-0014). Both are published, official by default
 
 ## Method in one paragraph
 

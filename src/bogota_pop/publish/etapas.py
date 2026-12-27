@@ -91,10 +91,25 @@ def _entrada(layer: dict, year: int | None):
     return a
 
 
-def _expandir(layer: dict) -> list[tuple[dict, int | None]]:
-    """A layer with ``years`` becomes one layer per year, joined as a series."""
+def _versiones(layer: dict, versions: dict) -> list[tuple[dict, None]]:
+    """One layer per version of the 2026 split, each named for what it is."""
+    out = []
+    for v in layer["versions"]:
+        c, cfg = copy.deepcopy(layer), versions[v]
+        c["id"] += cfg["suffix"]
+        c["title"] = {k: t.format(version=cfg["title"][k]) for k, t in c["title"].items()}
+        c["method"] = {k: f"{cfg['note'][k].strip()} {t.strip()}" for k, t in c["method"].items()}
+        c["values"] = {k: col.format(v=cfg["column"]) for k, col in c["values"].items()}
+        out.append((c, None))
+    return out
+
+
+def _expandir(layer: dict, versions: dict) -> list[tuple[dict, int | None]]:
+    """A layer with ``years`` becomes one per year; one with ``versions``, one per version."""
+    if "versions" in layer:
+        return _versiones(layer, versions)
     if "years" not in layer:
-        return [(layer, None)]
+        return [(layer, layer.get("year"))]
     out = []
     for y in layer["years"]:
         c = copy.deepcopy(layer)
@@ -116,8 +131,7 @@ def capa(layer: dict, year: int | None, cfg: dict, out: Path) -> dict:
 
     from bogota_pop.ingest.sources import load_sources
 
-    v = {"oficial": "", "viviendas": "_viv"}[model_config()["publicacion"]["version"]]
-    values = {k: c.format(v=v) for k, c in layer["values"].items()}
+    values = layer["values"]
     gdf = _entrada(layer, year)
     ids = ["segment_id"] if layer["level"] == "segmento" else []
     datos = gdf[ids + list(values.values()) + ["geometry"]].rename(
@@ -158,7 +172,9 @@ def capa(layer: dict, year: int | None, cfg: dict, out: Path) -> dict:
     todos = valor
     if year is not None:
         t = pd.read_parquet(layer["input"])
-        todos = t.loc[t["anio"].isin(layer["years"]), values[layer["style_field"]]].dropna()
+        todos = t.loc[
+            t["anio"].isin(layer.get("years", [year])), values[layer["style_field"]]
+        ].dropna()
     entry["style"] = {
         "field": layer["style_field"],
         "kind": "sequential",
@@ -197,7 +213,9 @@ def run(out: Path = OUT, workers: int = 4) -> dict:
 
     cfg = yaml.safe_load(ETAPAS_YAML.read_text(encoding="utf-8"))
     out.mkdir(parents=True, exist_ok=True)
-    jobs = [(c, y, cfg, out) for layer in cfg["layers"] for c, y in _expandir(layer)]
+    jobs = [
+        (c, y, cfg, out) for layer in cfg["layers"] for c, y in _expandir(layer, cfg["versions"])
+    ]
     with ProcessPoolExecutor(workers) as pool:
         entries = list(pool.map(_trabajo, jobs))
     commit = subprocess.run(

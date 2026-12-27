@@ -175,6 +175,7 @@ def run() -> dict:
         a[f"personas_{hoy}{suf}_bajo"], a[f"personas_{hoy}{suf}_alto"] = lo, hi
 
     # ── Lots (private) ────────────────────────────────────────────────────────
+    a["personas_2018_oculta"] = b["oculta"]
     tabla_lotes = _a_lotes(a, lot, stock, coef, hoy)
 
     # ── Write ─────────────────────────────────────────────────────────────────
@@ -263,6 +264,8 @@ def _a_lotes(a, lot, stock, coef, hoy) -> pd.DataFrame:
             total = a[campo if year == 2018 else f"{medida}_{hoy}"]
             w = pd.Series(x @ coef[medida], out.index)
             totales = {f"{medida}_{year}": total}
+            if medida == "personas" and year == 2018:
+                totales["personas_2018_oculta"] = a["personas_2018_oculta"].fillna(0)
             if medida == "personas" and year == hoy:
                 totales[f"personas_{hoy}_viv"] = a[f"personas_{hoy}_viv"]
             vacia = w.groupby(out["area_id"]).transform("sum").eq(0)

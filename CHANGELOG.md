@@ -1,5 +1,11 @@
 # Changelog · Registro de cambios
 
+## v0.1.1 (2026-12-27)
+
+- Both 2026 versions are now map layers, each named for what it is: the official projection, and our estimate from homes built. · Las dos versiones de 2026 son ahora capas, cada una con su nombre: la proyección oficial y nuestra estimación por viviendas construidas.
+- The street table says which zone each segment belongs to. · La tabla de calles dice a qué zona pertenece cada tramo.
+- No estimate changed. · Ninguna estimación cambió.
+
 ## v0.1.0 (2026-12-26)
 
 First estimate of residents by block, zone and street. · Primera estimación de residentes por manzana, zona y calle.

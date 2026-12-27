@@ -46,8 +46,3 @@ calles:
 privacidad:
   viviendas_minimas: 4       # estimates resting on fewer homes are withheld (ADR-0006)
   redondeo: 5
-
-publicacion:
-  # Which split the public maps show (ADR-0014): "oficial" (every zone matches its official
-  # projection, ADR-0008) or "viviendas" (only the city total does; homes built decide).
-  version: oficial
