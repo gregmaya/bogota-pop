@@ -1,0 +1,20 @@
+# Changelog · Registro de cambios
+
+## v0.1.0 (2026-12-26)
+
+First estimate of residents by block, zone and street. · Primera estimación de residentes por manzana, zona y calle.
+
+**Data · Datos**
+- Official projections of people and homes by zone, the older projection made from the 2005 census (for testing only), zone boundaries, strata, and the December 2019 property file. · Proyecciones oficiales de personas y viviendas por zona, la proyección anterior hecha con el censo de 2005 (solo para probar), límites de zonas, estratos y el archivo predial de diciembre de 2019.
+- Homes are counted once per property. The property file repeats rows. · Las viviendas se cuentan una vez por predio. El archivo predial repite filas.
+
+**Method · Método**
+- 2018 census counts kept as published, then brought to 2026 with homes built. Two versions of the split between zones (ADR-0014). · Conteos de 2018 sin cambios, llevados a 2026 con las viviendas construidas. Dos versiones del reparto entre zonas (ADR-0014).
+- Likely ranges measured on hidden census counts and on past projections. · Rangos probables medidos con conteos escondidos del censo y con proyecciones pasadas.
+- Residents per street segment (ADR-0015). · Residentes por tramo de calle (ADR-0015).
+
+**Results · Resultados**
+- See the [scorecard](docs/validation.md) and the [plain-language guide](docs/methods/population.md). · Ver la [evaluación](docs/validation.md) y la [guía en lenguaje sencillo](docs/methods/population.md).
+
+**Not included yet · Aún no incluye**
+- Hexagon (H3) results, and the street-by-street review against satellite images that the plan asks for. · Resultados por hexágono (H3) ni la revisión con imágenes satelitales que pide el plan.

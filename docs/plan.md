@@ -156,6 +156,15 @@ where l is a lot, b its 2018 block, u its UPZ, w the residential weight and P\* 
 
 Known weakness of the MVP: it freezes 2018 geography. A tower finished in 2023 gets people only if its lot already had residential weight in the chosen vigencia and its block had census population. Phase 3 fixes this.
 
+**What v0.1.0 does differently (2026-12-26).** The steps above were changed where testing showed a better way; [the guide](methods/population.md) and [scorecard](validation.md) describe the result.
+
+- *Step 1.* No pooling needed: no household people are missing from urban blocks (Q2).
+- *Step 2.* Lots join census blocks directly by position, so no block-to-block match is needed. Lots on land with no 2018 block form new areas.
+- *Step 3.* Weights combine homes and floor area, with rates learned from the census by stratum, instead of choosing one or the other.
+- *Step 5.* Homes built since 2018 add people before scaling, so new towers fill. That removes the weakness noted above for registered homes. There are two versions of the split between zones (ADR-0014).
+- *Q2.* Where the official total clearly exceeds what blocks hold, the excess stays at zone level and is not spread over homes. The control totals used are urban only, so scattered rural homes are left out.
+- *Pending:* H3 results, and the review against satellite images in three zones.
+
 **Exit gate:** the pipeline runs end to end; UPZ totals match the projections exactly; a first map of the result is reviewed by eye against satellite imagery in three contrasting UPZ (a dense PH area, a consolidated low-rise barrio, a peripheral informal edge). Match and MVP layers are reviewed in Etapas.
 
 ## Phase 3: Annual update engine, housing-unit method (6–8 weeks)
