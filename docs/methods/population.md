@@ -31,7 +31,7 @@ There are two versions, because there are two sensible ways to split that total:
 
 ### 4. Give each building to a street
 
-A small plot goes to its nearest street. A large one, such as a gated complex of towers, is shared among the streets around it, because we do not know where its doors are.
+A plot goes to the streets it faces, shared by its metres of front on each. A gated complex is split by its buildings, which go to the streets they look out on. The land use table uses the same links (ADR-0017). Streets around gated complexes are the least certain, because we do not know where the doors are.
 
 ### 5. Say how wrong we might be
 
@@ -74,7 +74,7 @@ Hay dos versiones, porque hay dos formas razonables de repartir ese total:
 
 ### 4. Asignar cada edificio a una calle
 
-Un predio pequeño va a la calle más cercana. Uno grande, como un conjunto de torres, se reparte entre las calles que lo rodean, porque no sabemos dónde están sus entradas.
+Un predio va a las calles a las que da, según sus metros de frente en cada una. Un conjunto cerrado se reparte por edificios: cada uno va a las calles que tiene al frente. La tabla de usos del suelo usa las mismas asociaciones (ADR-0017). Las calles alrededor de los conjuntos son las menos seguras, porque no sabemos dónde están las entradas.
 
 ### 5. Decir cuánto podemos equivocarnos
 
