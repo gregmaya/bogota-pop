@@ -20,8 +20,16 @@ app = typer.Typer(
 )
 
 
-def _not_implemented(stage: str, phase: int) -> None:
-    typer.echo(f"bogota-pop {stage}: not implemented yet (planned for Phase {phase}).", err=True)
+DryRun = Annotated[
+    bool, typer.Option("--dry-run", help="Only say what would run. Needs no data (used by CI).")
+]
+
+
+def _start(stage: str, steps: str, dry_run: bool) -> bool:
+    """Announce a stage; return whether it should really run."""
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    typer.echo(f"bogota-pop {stage}: {'would run ' if dry_run else ''}{steps}")
+    return not dry_run
 
 
 def _version_callback(value: bool) -> None:
@@ -92,18 +100,35 @@ def ingest(
 
 
 @app.command("model")
-def model_cmd() -> None:
-    """Run the population estimate per lot."""
-    _not_implemented("model", 2)
+def model_cmd(dry_run: DryRun = False) -> None:
+    """Estimate residents per lot (private), block, zone and street segment."""
+    if _start("model", "harmonise, estimate, streets", dry_run):
+        from bogota_pop.harmonise import bloques
+        from bogota_pop.model import calles, estimar
+
+        bloques.run()
+        estimar.run()
+        calles.run()
 
 
 @app.command()
-def validate() -> None:
-    """Back-cast and survey checks; write the validation scorecard."""
-    _not_implemented("validate", 4)
+def validate(dry_run: DryRun = False) -> None:
+    """Check the results and write the scorecard, docs/validation.md. Fails if a check fails."""
+    if _start("validate", "checks and scorecard", dry_run):
+        from bogota_pop.validate import informe
+
+        fallas = informe.run()
+        for f in fallas:
+            typer.echo(f"FAILED: {f}", err=True)
+        if fallas:
+            raise typer.Exit(1)
 
 
 @app.command()
-def publish() -> None:
-    """Aggregate to block and H3, apply privacy rules, write release files."""
-    _not_implemented("publish", 6)
+def publish(dry_run: DryRun = False) -> None:
+    """Apply privacy rules and write the map layers for the atlas."""
+    if _start("publish", "map layers", dry_run):
+        from bogota_pop.publish import etapas
+
+        for archivo, size in etapas.run().items():
+            typer.echo(f"{archivo}: {size / 1e6:.1f} MB")

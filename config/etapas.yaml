@@ -1,0 +1,251 @@
+# Layers this repo publishes for bogota-atlas (ADR-0013; schema in
+# bogota-atlas/schema/etapas.schema.json, version 1.1). `bogota-pop publish` writes one PMTiles
+# per layer plus etapas.json to data/processed/etapas/. Breaks, percentiles, bounds and field
+# types are computed from the data. Text and choices live here.
+#
+# `fields` lists only what the atlas shows. Full tables stay out of public files: they are kept
+# for project work. `values` picks a column of the input and the public field name it gets.
+
+schema_version: "1.1"
+producer: bogota-pop
+colour_classes: 8
+
+attribution:
+  censo: "DANE, Censo Nacional de Población y Vivienda 2018 (www.dane.gov.co)"
+  proyeccion: "DANE y Secretaría Distrital de Planeación, proyecciones de población 2025 (CC BY 4.0)"
+  catastro: "UAECD, Catastro Distrital (CC BY 4.0)"
+  calles: "IDECA / UAECD, Malla Vial Integral (CC BY 4.0); SDP, Eje vial (CC BY 4.0)"
+
+text:
+  rango: &rango
+    es: >-
+      El rango es nuestro, no oficial. Sale de medir cuánto fallaron estimaciones parecidas
+      cuando se compararon con el censo de 2018: el valor real quedó dentro unas 8 de cada 10 veces.
+    en: >-
+      The range is ours, not official. It comes from measuring how far similar estimates missed
+      when compared with the 2018 census: the real value fell inside about 8 times in 10.
+
+layers:
+  - id: poblacion_2018_manzanas
+    input: data/processed/2026/manzanas.parquet
+    filter: censo
+    level: manzana
+    status: measured
+    period: {start: 2018, end: 2018}
+    values: {personas: TP27_PERSO}
+    style_field: personas
+    title: {es: "Personas por manzana en 2018", en: "People per block in 2018"}
+    description:
+      es: Personas contadas en cada manzana por el censo de 2018.
+      en: People counted in each city block by the 2018 census.
+    method:
+      es: >-
+        Conteo del DANE sin cambios. No incluye a quienes viven en cárceles, cuarteles u hogares
+        geriátricos, ni a las personas que el censo no alcanzó a contar (cerca del 3 %).
+      en: >-
+        DANE's count, unchanged. It leaves out people living in prisons, barracks and care homes,
+        and people the census did not reach (about 3%).
+    plain:
+      title: {es: "¿Cuánta gente vivía aquí en 2018?", en: "How many people lived here in 2018?"}
+      about:
+        es: El número de personas que el censo contó en esta manzana.
+        en: The number of people the census counted in this block.
+      caution:
+        es: Una manzana grande puede tener más gente solo por su tamaño. Mire también la densidad.
+        en: A large block can hold more people simply because it is large. Look at density too.
+      headline: value
+    review:
+      es: ¿Los parques y las zonas industriales aparecen casi vacíos?
+      en: Do parks and industrial areas show as almost empty?
+    unit: {es: "personas", en: "people"}
+    sources: [dane_mgn_cnpv2018_manzana]
+    credit: [censo]
+    minzoom: 10
+    maxzoom: 15
+
+  - id: densidad_2018_manzanas
+    input: data/processed/2026/manzanas.parquet
+    filter: censo
+    level: manzana
+    status: modelled
+    period: {start: 2018, end: 2018}
+    values: {personas_ha: densidad_2018}
+    style_field: personas_ha
+    title: {es: "Densidad de población en 2018", en: "Population density in 2018"}
+    description:
+      es: Personas del censo de 2018 por cada hectárea de manzana.
+      en: 2018 census residents per hectare of city block.
+    method:
+      es: Personas contadas divididas por el área de la manzana, sin calles ni parques vecinos.
+      en: People counted divided by the block's area, without surrounding streets or parks.
+    plain:
+      title: {es: "¿Qué tan cerca vivía la gente en 2018?", en: "How closely did people live in 2018?"}
+      about:
+        es: >-
+          Más alto significa más personas en el mismo espacio. Una hectárea es más o menos una
+          cancha de fútbol y media.
+        en: Higher means more people in the same space. A hectare is about one and a half football pitches.
+      caution:
+        es: No mide si las viviendas están hacinadas.
+        en: It does not tell whether homes are overcrowded.
+      headline: value
+    review:
+      es: ¿Los barrios densos de Kennedy, Bosa y Suba resaltan?
+      en: Do the dense parts of Kennedy, Bosa and Suba stand out?
+    unit: {es: "personas por hectárea", en: "people per hectare"}
+    sources: [dane_mgn_cnpv2018_manzana]
+    credit: [censo]
+    minzoom: 10
+    maxzoom: 15
+
+  - id: poblacion_2026_manzanas
+    input: data/processed/2026/manzanas.parquet
+    filter: estimado
+    level: manzana
+    status: estimated
+    period: {start: 2026, end: 2026}
+    values: {personas: "personas_2026{v}", bajo: "personas_2026{v}_bajo", alto: "personas_2026{v}_alto"}
+    range: {low: bajo, high: alto}
+    privacy: viviendas_2026
+    style_field: personas
+    title: {es: "Personas por manzana en 2026 (estimación)", en: "People per block in 2026 (estimate)"}
+    description:
+      es: Nuestra estimación de cuántas personas viven hoy en cada manzana, con un rango probable.
+      en: Our estimate of how many people live in each block today, with a likely range.
+    method:
+      es: >-
+        Partimos del censo de 2018, sumamos o restamos según las viviendas que el catastro registra
+        desde entonces y ajustamos el resultado a la proyección oficial. No mostramos manzanas con
+        menos de 4 viviendas. Las cifras se redondean a múltiplos de 5.
+      en: >-
+        We start from the 2018 census, add or subtract people for the homes recorded in the
+        cadastre since then, and scale the result to the official projection. Blocks with fewer
+        than 4 homes are not shown. Figures are rounded to the nearest 5.
+    method_extra: *rango
+    plain:
+      title: {es: "¿Cuánta gente vive aquí hoy?", en: "How many people live here today?"}
+      about:
+        es: Una estimación para 2026. Lea el rango, no solo el número.
+        en: An estimate for 2026. Read the range, not just the number.
+      caution:
+        es: No es un conteo. Las viviendas construidas sin registro no aparecen en el catastro.
+        en: This is not a count. Homes built without being registered are missing from the cadastre.
+      headline: value
+    review:
+      es: ¿Los conjuntos construidos después de 2018 ya tienen habitantes?
+      en: Do housing complexes built after 2018 now have residents?
+    unit: {es: "personas", en: "people"}
+    sources:
+      - dane_mgn_cnpv2018_manzana
+      - dane_sdp_proyecciones_poblacion
+      - uaecd_predio
+      - uaecd_predio_2019
+      - uaecd_lote
+    credit: [censo, proyeccion, catastro]
+    minzoom: 10
+    maxzoom: 15
+
+  - id: poblacion_2026_calles
+    input: data/processed/2026/segments_pop.parquet
+    filter: calles
+    level: segmento
+    status: estimated
+    network_version: v3
+    period: {start: 2026, end: 2026}
+    values:
+      personas_100m: "personas_2026{v}_100m"
+      bajo: "personas_2026{v}_100m_low"
+      alto: "personas_2026{v}_100m_high"
+    range: {low: bajo, high: alto}
+    privacy: viviendas_2026
+    style_field: personas_100m
+    title: {es: "Personas que viven en cada calle en 2026 (estimación)", en: "People living on each street in 2026 (estimate)"}
+    description:
+      es: Personas que viven a lo largo de cada tramo, por cada 100 metros de calle.
+      en: People living along each stretch, per 100 metres of street.
+    method:
+      es: >-
+        Repartimos los habitantes de cada manzana entre sus predios, según las viviendas y el área
+        construida, y asignamos cada predio a la calle que tiene al frente. Los predios grandes se
+        reparten entre todas las calles que los rodean. No mostramos tramos con menos de 4
+        viviendas. El error por calle no se pudo comprobar directamente; usamos el de manzanas de
+        tamaño parecido.
+      en: >-
+        We share each block's residents among its plots, by homes and floor area, and give each
+        plot to the street it faces. Large plots are shared among all the streets around them.
+        Stretches with fewer than 4 homes are not shown. Error by street could not be checked
+        directly, so we use that of blocks of similar size.
+    method_extra: *rango
+    plain:
+      title: {es: "¿Cuánta gente vive en esta calle?", en: "How many people live on this street?"}
+      about:
+        es: Más alto significa más vecinos en el mismo largo de calle.
+        en: Higher means more neighbours along the same length of street.
+      caution:
+        es: Cuenta a quienes viven aquí, no a quienes pasan, trabajan o compran.
+        en: It counts people who live here, not people who pass by, work or shop.
+      headline: value
+    review:
+      es: ¿Las calles con torres resaltan frente a las de casas?
+      en: Do streets with towers stand out from streets of houses?
+    unit: {es: "personas por cada 100 m", en: "people per 100 m"}
+    sources:
+      - dane_mgn_cnpv2018_manzana
+      - dane_sdp_proyecciones_poblacion
+      - uaecd_predio
+      - uaecd_predio_2019
+      - uaecd_lote
+    credit: [censo, proyeccion, catastro, calles]
+    minzoom: 11
+    maxzoom: 15
+
+  - id: poblacion_zonas
+    years: [2018, 2026, 2030, 2035]
+    input: data/processed/2026/zonas.parquet
+    filter: zonas
+    level: upz
+    status: estimated
+    values: {nombre: nombre, personas: personas, bajo: personas_bajo, alto: personas_alto}
+    range: {low: bajo, high: alto}
+    style_field: personas
+    series:
+      id: poblacion_zonas
+      title: {es: "Población oficial por zona", en: "Official population by zone"}
+    title: {es: "Población oficial por zona, {year}", en: "Official population by zone, {year}"}
+    description:
+      es: Personas por zona de planeamiento (UPZ) según la proyección oficial, con un rango probable.
+      en: People per planning zone (UPZ) in the official projection, with a likely range.
+    method:
+      es: >-
+        Cifras del DANE y la Secretaría Distrital de Planeación, que no publican un margen de error.
+        Marruecos y Marco Fidel Suárez se muestran juntas porque el censo y la proyección parecen
+        usar un límite distinto entre ellas.
+      en: >-
+        Figures from DANE and the city's planning office, which publish no margin of error.
+        Marruecos and Marco Fidel Suárez are shown together because the census and the projection
+        seem to draw the line between them differently.
+    method_extra:
+      es: >-
+        El rango es nuestro: compara una proyección anterior, hecha con el censo de 2005, con lo
+        que mostró el de 2018. La mitad de las zonas falló por más de 22 %.
+      en: >-
+        The range is ours: it compares an earlier projection, made from the 2005 census, with what
+        the 2018 census showed. Half of the zones missed by more than 22%.
+    plain:
+      title: {es: "¿Cuánta gente viviría en esta zona?", en: "How many people would live in this zone?"}
+      about:
+        es: La cifra oficial para el año elegido.
+        en: The official figure for the chosen year.
+      caution:
+        es: Cuanto más lejano el año, más ancho el rango.
+        en: The further ahead the year, the wider the range.
+      headline: value
+      parameter: {es: "El año de la proyección.", en: "The year of the projection."}
+    review:
+      es: ¿Las zonas que crecen coinciden con las obras nuevas?
+      en: Do the growing zones match new construction?
+    unit: {es: "personas", en: "people"}
+    sources: [dane_sdp_proyecciones_poblacion, sdp_proyecciones_upz_base2005, sdp_upz]
+    credit: [proyeccion]
+    minzoom: 9
+    maxzoom: 13
