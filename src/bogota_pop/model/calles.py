@@ -1,9 +1,9 @@
 """Residents per street segment: the table other projects join by ``segment_id``.
 
-Each lot's people go to the street it stands on. Small lots go whole to the nearest segment.
-Large ones (towers in a gated block, for instance) are shared among the streets along their
-edge, by length, because we do not know where the door is. A census block with people but no
-cadastral lot is treated as one large lot.
+Each lot's people go to the streets it faces, with the shares bogota-landuse uses for floor
+area (ADR-0017). Shapes without shares there, such as a census block with people but no
+cadastral lot, use a simpler rule: small ones go whole to the nearest segment, and large ones
+are shared among the streets along their edge, by length.
 
 Writes data/processed/{year}/segments_pop.parquet and segments_pop.json (data dictionary).
 """
@@ -54,6 +54,26 @@ def reparto_a_calles(formas, calles, *, paso: float, grande: float, max_m: float
     return t[["id", "segment_id", "parte"]]
 
 
+def con_enlaces(formas, calles, enlaces: pd.DataFrame, **regla) -> pd.DataFrame:
+    """Shares from the shared links; shapes without any there use ``reparto_a_calles``.
+
+    ``enlaces``: LOTCODIGO, segment_id, share, adding to 1 per lot. Same result columns as
+    ``reparto_a_calles``.
+    """
+    e = enlaces.rename(columns={"LOTCODIGO": "id", "share": "parte"})
+    e = e.loc[e["id"].isin(formas.index), ["id", "segment_id", "parte"]]
+    desconocidas = set(e["segment_id"]) - set(calles["segment_id"])
+    if desconocidas:
+        raise ValueError(f"links to {len(desconocidas)} streets that are not in the network")
+    if not np.allclose(e.groupby("id")["parte"].sum(), 1):
+        raise ValueError("the shares of some lot do not add to 1")
+    resto = formas[~formas.index.isin(e["id"])]
+    log.info("%d shapes with shared links, %d with the simple rule", e["id"].nunique(), len(resto))
+    if resto.empty:
+        return e.reset_index(drop=True)
+    return pd.concat([e, reparto_a_calles(resto, calles, **regla)], ignore_index=True)
+
+
 def _mayor(geom):
     """Largest part of each polygon or multipolygon."""
     import shapely
@@ -94,13 +114,16 @@ def run() -> dict:
     valores = pd.concat([vivos[[*todas, "area_id"]], resto.assign(area_id=resto.index)])
 
     calles = gpd.read_parquet(c["red"], columns=["segment_id", "length_m", "geometry"])
-    r = reparto_a_calles(
-        formas,
-        calles,
-        paso=c["paso_borde_m"],
-        grande=c["lote_grande_m2"],
-        max_m=c["distancia_max_m"],
-    )
+    regla = {
+        "paso": c["paso_borde_m"],
+        "grande": c["lote_grande_m2"],
+        "max_m": c["distancia_max_m"],
+    }
+    if c["enlaces"]:
+        enlaces = pd.read_parquet(c["enlaces"], columns=["LOTCODIGO", "segment_id", "share"])
+        r = con_enlaces(formas, calles, enlaces, **regla)
+    else:
+        r = reparto_a_calles(formas, calles, **regla)
     v = valores.loc[r["id"]]
     piezas = v[todas].mul(r["parte"].to_numpy(), axis=0).reset_index(drop=True)
     piezas["segment_id"] = r["segment_id"].to_numpy()

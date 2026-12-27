@@ -10,7 +10,7 @@ All checks pass. · Todas las comprobaciones pasan.
 
 The 2026 estimate adds up to 7,902,685 people. The official figure is 7,902,685.
 Going from blocks to streets loses 0.1% of people: those living more than 200 metres from any street in the network.
-89,049 urban stretches have residents. Another 114 are left with no data, not zero.
+94,402 urban stretches have residents. Another 114 are left with no data, not zero.
 
 ### Is it right inside a zone?
 
@@ -55,7 +55,7 @@ They place 338,099 people in different zones. The homes version falls inside the
 
 La estimación para 2026 suma 7.902.685 personas. La cifra oficial es 7.902.685.
 Al pasar de manzanas a calles se pierde el 0,1 % de las personas, las que viven a más de 200 metros de cualquier calle de la red.
-Hay residentes en 89.049 tramos urbanos. Otros 114 quedan sin dato, no en cero.
+Hay residentes en 94.402 tramos urbanos. Otros 114 quedan sin dato, no en cero.
 
 ### ¿Acierta dentro de una zona?
 

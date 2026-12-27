@@ -38,6 +38,10 @@ calles:
   red: ../bogota-syntax/data/processed/network_v2.parquet
   ids_v3: ../bogota-syntax/data/processed/network_v3.parquet   # only the list of urban ids
   version: v3
+  # Lot-to-street shares from bogota-landuse, the same for every table (ADR-0017). A lot faces the
+  # streets along its front; a gated estate is split by where its buildings look. Set it to null
+  # to use only the rule below, which otherwise serves blocks whose people have no lot.
+  enlaces: ../bogota-landuse/data/processed/lot_links.parquet
   # Points every so many metres along the lot edge share its people among the streets it faces.
   paso_borde_m: 10
   lote_grande_m2: 1500       # smaller lots go whole to their nearest street

@@ -120,6 +120,30 @@ def test_lots_go_to_the_streets_they_face() -> None:
     assert r.groupby("id")["parte"].sum().to_dict() == pytest.approx({"casa": 1, "conjunto": 1})
 
 
+def test_shared_links_win_and_shapes_without_them_use_the_simple_rule() -> None:
+    lines = gpd.GeoDataFrame(
+        {"segment_id": ["sur", "norte"]},
+        geometry=[LineString([(0, 0), (100, 0)]), LineString([(0, 110), (100, 110)])],
+    )
+    formas = gpd.GeoSeries({"casa": box(10, 5, 20, 15), "sin_lote": box(30, 5, 40, 15)})
+    enlaces = pd.DataFrame(
+        {
+            "LOTCODIGO": ["casa", "casa", "otra"],
+            "segment_id": ["sur", "norte", "sur"],
+            "share": [0.25, 0.75, 1.0],
+        }
+    )
+    regla = {"paso": 10, "grande": 1500, "max_m": 200}
+    r = calles.con_enlaces(formas, lines, enlaces, **regla).set_index(["id", "segment_id"])
+    assert r["parte"].to_dict() == {
+        ("casa", "sur"): 0.25,
+        ("casa", "norte"): 0.75,
+        ("sin_lote", "sur"): 1.0,
+    }
+    with pytest.raises(ValueError, match="add to 1"):
+        calles.con_enlaces(formas, lines, enlaces.assign(share=0.4), **regla)
+
+
 def test_every_column_of_the_street_table_is_explained() -> None:
     cols = ["segment_id", "personas_2018", "personas_2018_low", "personas_2018_status"]
     doc = calles.diccionario(cols, 2026)

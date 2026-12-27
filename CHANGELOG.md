@@ -1,5 +1,9 @@
 # Changelog · Registro de cambios
 
+## Unreleased · Sin publicar
+
+- Residents reach streets by the same lot-to-street links as floor area (ADR-0017). Block and zone figures do not change; 10.1% of 2026 residents move to another street. · Los residentes llegan a las calles con las mismas asociaciones entre lotes y calles que el área construida (ADR-0017). Las cifras por manzana y zona no cambian; el 10,1 % de los residentes de 2026 pasa a otra calle.
+
 ## v0.1.5 (2026-12-27)
 
 - The two 2018 block layers share one map file, which saves 14 MB. A layer that is not public can never share a file with a public one. No figure changed. · Las dos capas de manzanas de 2018 comparten un archivo y ahorran 14 MB. Una capa que no es pública nunca puede compartir archivo con una pública. Ninguna cifra cambió.

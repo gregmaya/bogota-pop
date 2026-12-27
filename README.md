@@ -19,6 +19,6 @@ uv run bogota-pop --help
 uv run snakemake -s pipeline/Snakefile -c1   # run the whole pipeline (downloads the data)
 ```
 
-The street table also needs `../bogota-syntax` with its networks built (see `config/model.yaml`).
+The street table also needs `../bogota-syntax` with its networks built, and the lot-to-street links of `../bogota-landuse` (see `config/model.yaml`).
 
 Code: MIT ([LICENSE](LICENSE)). Data outputs: CC BY 4.0 ([DATA_LICENSE](DATA_LICENSE)). How to cite: [CITATION.cff](CITATION.cff).
