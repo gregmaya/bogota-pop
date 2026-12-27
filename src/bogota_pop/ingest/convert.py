@@ -73,6 +73,7 @@ def table_to_parquet(
     *,
     member: str,
     columns: list[str] | None = None,
+    sep: str = ",",
 ) -> dict:
     """Read a CSV (UTF-8) from inside a zip and write it as Parquet.
 
@@ -85,7 +86,9 @@ def table_to_parquet(
     import pandas as pd
 
     with zipfile.ZipFile(raw) as zf, zf.open(member) as f:
-        df = pd.read_csv(f, dtype=str, usecols=columns, keep_default_na=False, na_values=[""])
+        df = pd.read_csv(
+            f, sep=sep, dtype=str, usecols=columns, keep_default_na=False, na_values=[""]
+        )
     if columns is not None:
         df = df[columns]
 

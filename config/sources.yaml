@@ -185,15 +185,17 @@ sources:
     first_used: phase_1
     used_for: Annual control totals (ADR-0008)
     landing_page: https://datosabiertos.bogota.gov.co/dataset/proyecciones-y-retroproyecciones-de-poblacion-2005-2035
-    download_url: null # TODO(phase_1)
-    format: null # TODO(phase_1)
-    vigencia: 2025 release (post-COVID)
-    licence: null # TODO(phase_1)
+    download_url: https://datosabiertos.bogota.gov.co/dataset/0f1fb76a-1595-43d5-9257-0abcc3db908a/resource/96583ea9-9c0b-40c3-9797-156d173eb734/download/202503_upz_proyeccion_retroproyeccion_poblacion_2005_2035.ods
+    format: OpenDocument spreadsheet, no geometry
+    vigencia: "2025-03"
+    licence: "CC BY 4.0 (Creative Commons Attribution 4.0), as stated on the dataset page"
     access: public
-    sha256: null
+    sha256: a7ad5aad19081af63d85bfc5ff80db5d066030d2a06e6a88df71ba9eb2dbe4eb
     checks:
       - UPZ sum equals city total
       - 2024 ≈ 7,929,539
+      # A newer edition (DANE August 2025; zones published 15 December 2026) is not used for
+      # zones: see ADR-0016. File: 202611_upz_proyeccion_retroproyeccion_poblacion_2005_2035.xlsx
 
   sdp_upz:
     title: UPZ boundaries
@@ -201,11 +203,11 @@ sources:
     priority: core
     first_used: phase_1
     used_for: Control geography for raking to projections
-    landing_page: null # TODO(phase_1)
-    download_url: null # TODO(phase_1)
-    format: null # TODO(phase_1)
-    vigencia: null # TODO(phase_1)
-    licence: null # TODO(phase_1)
+    landing_page: https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/ordenamientoterritorial/unidadplaneamientozonal/MapServer/0
+    download_url: "https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/ordenamientoterritorial/unidadplaneamientozonal/MapServer/0/query?where=1%3D1&outFields=CODIGO_UPZ,NOMBRE,DECRETO_POT&f=geojson&outSR=4326"
+    format: GeoJSON, EPSG:4326
+    vigencia: "2026-12"
+    licence: Not stated in the service itself; city open data, credited to SDP (IDECA map service)
     access: public
     sha256: null
     checks:
@@ -228,6 +230,56 @@ sources:
     checks:
       - Topology
       - Coverage of all blocks
+
+  sdp_estrato_manzana:
+    title: Socioeconomic stratum per block
+    publisher: SDP
+    priority: core
+    first_used: phase_2
+    used_for: Lets the lot method use different people-per-home figures by stratum
+    landing_page: https://datosabiertos.bogota.gov.co/dataset/estratificacion-para-bogota
+    download_url: https://datosabiertos.bogota.gov.co/dataset/55467552-0af4-4524-a390-a2956035744e/resource/cde22374-35e8-4c7d-abf9-903cd82faa42/download/manzanaestratificacion.gpkg
+    format: GeoPackage
+    vigencia: "2025-10"
+    licence: "CC BY 4.0 (Creative Commons Attribution 4.0), as stated on the dataset page"
+    access: public
+    sha256: 3b8cb4d1f1c92eef09f88250c5fef290978fd0f1cd2d9924f18f44b5a99faba5
+    checks:
+      - Share of census blocks with a stratum
+
+  sdp_proyecciones_upz_base2005:
+    title: Older UPZ projections 2005-2020, based on the 2005 census
+    publisher: SDP
+    priority: validation
+    first_used: phase_4
+    used_for: Measures how far zone projections drift; never a control total (ADR-0008)
+    landing_page: https://www.sdp.gov.co/sites/default/files/manual_de_usuario_del_visor_proyecciones_0.pdf
+    download_url: https://www.sdp.gov.co/sites/default/files/proyecciones_upz_2005-2020_0.xlsx
+    format: Excel workbook, no geometry
+    vigencia: "2005-2020"
+    licence: Not stated in the file; used for testing only, not republished
+    access: public
+    sha256: 947de86967d9f00b923b01ea2487f9237e2043e852538bce851fbf0060a18dbc
+    checks:
+      - 2018 total is 8,181,047, so it predates the 2018 census
+
+  uaecd_predio_2019:
+    title: UAECD Predio, December 2019 cut
+    publisher: UAECD
+    priority: core
+    first_used: phase_2
+    used_for: Homes as they stood near the 2018 census, to calibrate and test the lot method
+    landing_page: https://datosabiertos.bogota.gov.co/dataset/predios-bogota
+    download_url: https://datosabiertos.bogota.gov.co/dataset/e812efbe-acc3-4e70-9bfc-30fd2134afdd/resource/5c89a950-5077-4d4c-a6a3-2abdab87ed8a/download/dcontenedorusersdibarradocuments2019datos_referenciav.12.19bdg_v12.19predio_csv_1219.zip
+    format: CSV in zip (semicolons), UTF-8, no geometry
+    vigencia: "2019-12"
+    licence: >-
+      CC BY 4.0 (Creative Commons Attribution 4.0), as stated on the dataset page;
+      credit "Unidad Administrativa Especial de Catastro Distrital (UAECD)"
+    access: public
+    sha256: b7ca94cd70ef5fd2e9557c64d73c24a525958bca1a20db7a122beb3ba5a637ef
+    checks:
+      - Homes built after 2018 (should be almost none)
 
   # ── v2 ──────────────────────────────────────────────────────────────────────
 
@@ -274,12 +326,12 @@ sources:
     first_used: phase_3
     used_for: Household size trend (h)
     landing_page: https://datosabiertos.bogota.gov.co/en/dataset/proyecciones-de-hogares-y-viviendas-2018-2035
-    download_url: null # TODO(phase_1)
-    format: null # TODO(phase_1)
-    vigencia: null # TODO(phase_1)
-    licence: null # TODO(phase_1)
+    download_url: https://datosabiertos.bogota.gov.co/dataset/2e5d5c9f-ead3-4a83-baa9-63272606297c/resource/52c1b141-6cab-4be1-9bed-0f464e633f7b/download/202503_upz_proyeccion_hogares_viviendas_2018_2035.ods
+    format: OpenDocument spreadsheet, no geometry
+    vigencia: "2025-03"
+    licence: "CC BY 4.0 (Creative Commons Attribution 4.0), as stated on the dataset page"
     access: public
-    sha256: null
+    sha256: e0b0569199c6cd1d43341e47c3631dcafc4a2d703ada028903a9953574651086
     checks:
       - Matches population projection base
 

@@ -1,0 +1,52 @@
+# Every threshold and assumption of the population model. No magic numbers in code (CLAUDE.md).
+
+anio_estimado: 2026          # the "today" year of block, lot and street estimates
+anio_censo: 2018
+
+# Cadastre use codes that are homes: 001 and 002 (not condominium), 037 and 038 (condominium).
+# Read from the data: these four hold every home flagged in the October 2026 Predio table.
+usos_residenciales: ["001", "002", "037", "038"]
+
+cruce:
+  # A lot whose centre falls outside every census block joins the nearest one up to this far (m).
+  distancia_max_lote_manzana_m: 25
+
+# UPZ 53 and 54 are treated as one zone: their census count and official total disagree in
+# opposite directions (-9% and +18%), which points to a different line between them.
+zonas_unidas: {"54": "53"}
+
+personas_no_ubicadas:
+  # Where the official 2018 total exceeds the census count (after the city-wide correction for
+  # missed people) by more than this share, the excess is kept at zone level and never spread
+  # over homes. It is probably prisons, barracks and care homes (inferred, not documented).
+  umbral: 0.05
+
+ajuste:
+  # The people-per-home figures are fitted on blocks with at least this weight floor.
+  piso_ponderacion: 20
+  pliegues: 5                # folds, split by UPZ, for the held-out test
+
+rangos:
+  cobertura: 0.80            # "8 out of 10"
+  personas_minimas: 1000     # UPZ smaller than this in 2018 are left out of the error study
+  grupos_tamano: 8           # size classes for the block error
+
+calles:
+  # Street lines from bogota-syntax. Network v2 is used because it holds only city data; v3 adds
+  # OpenStreetMap streets, mostly outside the city, under a share-alike licence (ODbL).
+  # segment_id is the same in both, so the table joins to v3 (ADR-0015).
+  red: ../bogota-syntax/data/processed/network_v2.parquet
+  ids_v3: ../bogota-syntax/data/processed/network_v3.parquet   # only the list of urban ids
+  version: v3
+  # Lot-to-street shares from bogota-landuse, the same for every table (ADR-0017). A lot faces the
+  # streets along its front; a gated estate is split by where its buildings look. Set it to null
+  # to use only the rule below, which otherwise serves blocks whose people have no lot.
+  enlaces: ../bogota-landuse/data/processed/lot_links.parquet
+  # Points every so many metres along the lot edge share its people among the streets it faces.
+  paso_borde_m: 10
+  lote_grande_m2: 1500       # smaller lots go whole to their nearest street
+  distancia_max_m: 200
+
+privacidad:
+  viviendas_minimas: 4       # estimates resting on fewer homes are withheld (ADR-0006)
+  redondeo: 5

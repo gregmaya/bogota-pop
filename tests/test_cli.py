@@ -35,10 +35,10 @@ def test_version_matches_package_metadata() -> None:
 
 
 @pytest.mark.parametrize("stage", ["model", "validate", "publish"])
-def test_stage_stub_runs(stage: str) -> None:
-    result = runner.invoke(app, [stage])
+def test_dry_run_needs_no_data(stage: str) -> None:
+    result = runner.invoke(app, [stage, "--dry-run"])
     assert result.exit_code == 0
-    assert "not implemented yet" in result.output
+    assert "would run" in result.output
 
 
 def _sources_yaml(tmp_path: Path, url: str | None, sha: str | None = None) -> Path:

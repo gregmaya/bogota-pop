@@ -89,12 +89,16 @@ Las filas marcadas **to confirm / por confirmar** son términos cuyo significado
 | **RMSE** | Root mean square error | Raíz del error cuadrático medio |
 | **Census omission** | People the census missed (3.1% in Bogotá per DANE) | Omisión censal: personas que el censo no contó (3,1 % en Bogotá según el DANE) |
 
+| **Oficial / viviendas** | The two versions of the 2026 estimate (ADR-0014): zones follow the official projection, or follow homes built since 2018 | Las dos versiones de la estimación de 2026 (ADR-0014): las zonas siguen la proyección oficial o las viviendas construidas desde 2018 |
+| **Rango probable** | Likely range: held the real value about 8 times in 10 when tested | Rango que contuvo el valor real unas 8 de cada 10 veces al probarlo |
+
 ## Tools and formats · Herramientas y formatos
 
 | Term · Término | English | Español |
 | --- | --- | --- |
 | **CRS / EPSG:9377** | Coordinate reference system; the project uses MAGNA-SIRGAS Origen Nacional (EPSG code 9377) | Sistema de referencia de coordenadas; el proyecto usa MAGNA-SIRGAS Origen Nacional (código EPSG 9377) |
 | **GeoParquet** | Columnar file format for geographic data; the internal format | Formato de archivo columnar para datos geográficos; formato interno |
+| **ODbL** | Open Database License: OpenStreetMap's licence; databases built on it must be shared under the same terms | Open Database License: licencia de OpenStreetMap; las bases derivadas se comparten con los mismos términos |
 | **PMTiles** | Single-file map tiles read directly by the web viewer | Teselas de mapa en un solo archivo que lee el visor web |
 | **Etapas** | The viewer mode that shows each pipeline stage as a map layer | Modo del visor que muestra cada etapa del pipeline como capa |
 | **ADR** | Architecture Decision Record: a short file recording one decision (docs/decisions/) | Registro de decisión de arquitectura (docs/decisions/) |

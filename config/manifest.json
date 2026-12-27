@@ -52,6 +52,75 @@
       "manzanas_sin_personas": 4951,
       "manzanas_con_viviendas_sin_personas": 254
     },
+    "dane_sdp_proyecciones_hogares_viviendas": {
+      "url": "https://datosabiertos.bogota.gov.co/dataset/2e5d5c9f-ead3-4a83-baa9-63272606297c/resource/52c1b141-6cab-4be1-9bed-0f464e633f7b/download/202503_upz_proyeccion_hogares_viviendas_2018_2035.ods",
+      "vigencia": "2025-03",
+      "downloaded_at": "2026-12-27T01:39:43Z",
+      "sha256": "e0b0569199c6cd1d43341e47c3631dcafc4a2d703ada028903a9953574651086",
+      "pinned": false,
+      "size_bytes": 159159,
+      "raw_path": "data/raw/dane_sdp_proyecciones_hogares_viviendas/2025-03/202503_upz_proyeccion_hogares_viviendas_2018_2035.ods",
+      "interim_path": "data/interim/dane_sdp_proyecciones_hogares_viviendas/2025-03.parquet",
+      "rows": 6048,
+      "upz": 112,
+      "viviendas_2018": 2531552,
+      "viviendas_2026": 3097516
+    },
+    "dane_sdp_proyecciones_poblacion": {
+      "url": "https://datosabiertos.bogota.gov.co/dataset/0f1fb76a-1595-43d5-9257-0abcc3db908a/resource/96583ea9-9c0b-40c3-9797-156d173eb734/download/202503_upz_proyeccion_retroproyeccion_poblacion_2005_2035.ods",
+      "vigencia": "2025-03",
+      "downloaded_at": "2026-12-27T01:39:47Z",
+      "sha256": "a7ad5aad19081af63d85bfc5ff80db5d066030d2a06e6a88df71ba9eb2dbe4eb",
+      "pinned": false,
+      "size_bytes": 1954607,
+      "raw_path": "data/raw/dane_sdp_proyecciones_poblacion/2025-03/202503_upz_proyeccion_retroproyeccion_poblacion_2005_2035.ods",
+      "interim_path": "data/interim/dane_sdp_proyecciones_poblacion/2025-03.parquet",
+      "rows": 3472,
+      "upz": 112,
+      "total_2018": 7387400,
+      "total_2026": 7902685,
+      "total_2035": 7768475
+    },
+    "sdp_estrato_manzana": {
+      "url": "https://datosabiertos.bogota.gov.co/dataset/55467552-0af4-4524-a390-a2956035744e/resource/cde22374-35e8-4c7d-abf9-903cd82faa42/download/manzanaestratificacion.gpkg",
+      "vigencia": "2025-10",
+      "downloaded_at": "2026-12-27T01:40:04Z",
+      "sha256": "3b8cb4d1f1c92eef09f88250c5fef290978fd0f1cd2d9924f18f44b5a99faba5",
+      "pinned": false,
+      "size_bytes": 39698432,
+      "raw_path": "data/raw/sdp_estrato_manzana/2025-10/manzanaestratificacion.gpkg",
+      "interim_path": "data/interim/sdp_estrato_manzana/2025-10.parquet",
+      "rows": 44260,
+      "crs_in": "PROJCS[\"PCS_CarMAGBOG\",GEOGCS[\"GCS_CarMAGBOG\",DATUM[\"CGS_CarMAGBOG\",SPHEROID[\"GRS80 Mod\",6380687,298.257222101]],PRIMEM[\"Greenwich\",0],UNIT[\"Degree\",0.0174532925199433]],PROJECTION[\"Transverse_Mercator\"],PARAMETER[\"latitude_of_origin\",4.680486111],PARAMETER[\"central_meridian\",-74.14659167],PARAMETER[\"scale_factor\",1],PARAMETER[\"false_easting\",92334.879],PARAMETER[\"false_northing\",109320.965],UNIT[\"metre\",1,AUTHORITY[\"EPSG\",\"9001\"]],AXIS[\"Easting\",EAST],AXIS[\"Northing\",NORTH]]",
+      "crs_out": "EPSG:9377",
+      "invalid_geometries": 0
+    },
+    "sdp_proyecciones_upz_base2005": {
+      "url": "https://www.sdp.gov.co/sites/default/files/proyecciones_upz_2005-2020_0.xlsx",
+      "vigencia": "2005-2020",
+      "downloaded_at": "2026-12-27T01:39:43Z",
+      "sha256": "947de86967d9f00b923b01ea2487f9237e2043e852538bce851fbf0060a18dbc",
+      "pinned": false,
+      "size_bytes": 2205059,
+      "raw_path": "data/raw/sdp_proyecciones_upz_base2005/2005-2020/proyecciones_upz_2005-2020_0.xlsx",
+      "interim_path": "data/interim/sdp_proyecciones_upz_base2005/2005-2020.parquet",
+      "rows": 1920,
+      "total_2018": 8181047
+    },
+    "sdp_upz": {
+      "url": "https://serviciosgis.catastrobogota.gov.co/arcgis/rest/services/ordenamientoterritorial/unidadplaneamientozonal/MapServer/0/query?where=1%3D1&outFields=CODIGO_UPZ,NOMBRE,DECRETO_POT&f=geojson&outSR=4326",
+      "vigencia": "2026-12",
+      "downloaded_at": "2026-12-27T01:39:53Z",
+      "sha256": "42a38ad4fa92c24ff7d0a120f1d471da1f8ca86808f14f8b511331fcd86506c6",
+      "pinned": false,
+      "size_bytes": 3120109,
+      "raw_path": "data/raw/sdp_upz/2026-12/query",
+      "interim_path": "data/interim/sdp_upz/2026-12.parquet",
+      "rows": 112,
+      "crs_in": "EPSG:4326",
+      "crs_out": "EPSG:9377",
+      "invalid_geometries": 0
+    },
     "uaecd_construccion": {
       "url": "https://datosabiertos.bogota.gov.co/dataset/397ccbd8-e2c5-4700-b90e-b68d101ab0c5/resource/78d867d2-eee7-4769-8873-583daf8f81be/download/const.shp.10.26.zip",
       "vigencia": "2026-10",
@@ -149,6 +218,27 @@
         "2025": 9715,
         "2026": 3834807
       }
+    },
+    "uaecd_predio_2019": {
+      "url": "https://datosabiertos.bogota.gov.co/dataset/e812efbe-acc3-4e70-9bfc-30fd2134afdd/resource/5c89a950-5077-4d4c-a6a3-2abdab87ed8a/download/dcontenedorusersdibarradocuments2019datos_referenciav.12.19bdg_v12.19predio_csv_1219.zip",
+      "vigencia": "2019-12",
+      "downloaded_at": "2026-12-27T01:40:30Z",
+      "sha256": "b7ca94cd70ef5fd2e9557c64d73c24a525958bca1a20db7a122beb3ba5a637ef",
+      "pinned": false,
+      "size_bytes": 122306891,
+      "raw_path": "data/raw/uaecd_predio_2019/2019-12/dcontenedorusersdibarradocuments2019datos_referenciav.12.19bdg_v12.19predio_csv_1219.zip",
+      "interim_path": "data/interim/uaecd_predio_2019/2019-12.parquet",
+      "rows": 3490781,
+      "columns_kept": [
+        "Barmanpre",
+        "PreChip",
+        "PreClase",
+        "PreCUso",
+        "PreAUso",
+        "PreUVivien",
+        "PreVetustz"
+      ],
+      "viviendas_unicas": 1855692
     },
     "uaecd_uso": {
       "url": "https://datosabiertos.bogota.gov.co/dataset/5f14e849-322a-4de9-9559-945f7f98fc01/resource/1e27f9dd-9010-4554-a8b0-e3db7c379cde/download/tuso.csv.10.256.zip",

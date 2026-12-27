@@ -1,6 +1,6 @@
 [project]
 name = "bogota-pop"
-version = "0.0.1"
+version = "0.2.0"
 description = "Open, reproducible population estimates for every cadastral lot in Bogotá, published at block and H3 level."
 readme = "README.md"
 license = "MIT"
@@ -23,6 +23,8 @@ dependencies = [
     "pyyaml>=6.0",
     "typer>=0.15",
     "snakemake>=9",
+    "python-calamine>=0.11.0",
+    "scipy>=1.18.1",
 ]
 
 [project.scripts]
@@ -40,6 +42,7 @@ packages = ["src/bogota_pop"]
 
 [dependency-groups]
 dev = [
+    "openpyxl>=3.1.5",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "ruff>=0.17.5",
@@ -63,6 +66,7 @@ select = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
+"src/bogota_pop/validate/informe.py" = ["E501"] # one paragraph per line in the report text
 "notebooks/*" = ["E402"] # imports after markdown/setup cells
 
 [tool.pytest.ini_options]

@@ -8,8 +8,7 @@
 # Output is shown in the terminal and kept in data/logs/{vigencia}/<stage>.log.
 # Snakemake runs shell commands with `set -euo pipefail`, so a failing stage
 # still fails the pipeline even though its output is piped through tee.
-# Ingest writes one GeoParquet per source. The later stages are still stubs that
-# write marker files; each phase replaces its marker with real outputs.
+# Stages write several files each, so a marker file per stage tells Snakemake it is done.
 
 from pathlib import Path
 
@@ -48,6 +47,9 @@ OFFLINE = bool(int(config.get("offline", 0)))
 READY = {} if OFFLINE else {sid: s for sid, s in SOURCES.items() if s["download_url"]}
 
 
+DRY = "--dry-run" if OFFLINE else ""
+
+
 def interim(source_id):
     return f"data/interim/{source_id}/{READY[source_id]['vigencia']}.parquet"
 
@@ -74,6 +76,7 @@ rule ingest:
     input:
         [interim(sid) for sid in READY],
         code("harmonise"),
+        "config/model.yaml",
     output:
         touch("data/interim/{vigencia}/.ingest.done"),
 
@@ -87,7 +90,7 @@ rule model:
     log:
         "data/logs/{vigencia}/model.log",
     shell:
-        "bogota-pop model 2>&1 | tee {log}"
+        "bogota-pop model {DRY} 2>&1 | tee {log}"
 
 
 rule validate:
@@ -99,7 +102,7 @@ rule validate:
     log:
         "data/logs/{vigencia}/validate.log",
     shell:
-        "bogota-pop validate 2>&1 | tee {log}"
+        "bogota-pop validate {DRY} 2>&1 | tee {log}"
 
 
 rule publish:
@@ -107,9 +110,10 @@ rule publish:
         "data/processed/{vigencia}/.model.done",
         "data/processed/{vigencia}/.validate.done",
         code("publish"),
+        "config/etapas.yaml",
     output:
         touch("data/processed/{vigencia}/.publish.done"),
     log:
         "data/logs/{vigencia}/publish.log",
     shell:
-        "bogota-pop publish 2>&1 | tee {log}"
+        "bogota-pop publish {DRY} 2>&1 | tee {log}"
