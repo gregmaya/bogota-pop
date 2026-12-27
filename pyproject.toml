@@ -1,6 +1,6 @@
 [project]
 name = "bogota-pop"
-version = "0.1.5"
+version = "0.2.0"
 description = "Open, reproducible population estimates for every cadastral lot in Bogotá, published at block and H3 level."
 readme = "README.md"
 license = "MIT"

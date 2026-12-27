@@ -1,6 +1,6 @@
 # Changelog · Registro de cambios
 
-## Unreleased · Sin publicar
+## v0.2.0 (2026-12-27)
 
 - Residents reach streets by the same lot-to-street links as floor area (ADR-0017). Block and zone figures do not change; 10.1% of 2026 residents move to another street. · Los residentes llegan a las calles con las mismas asociaciones entre lotes y calles que el área construida (ADR-0017). Las cifras por manzana y zona no cambian; el 10,1 % de los residentes de 2026 pasa a otra calle.
 
