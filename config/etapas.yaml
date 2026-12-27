@@ -25,8 +25,8 @@ text:
       We worked out the range ourselves. It comes from measuring how far similar estimates missed
       when compared with the 2018 census: the real value fell inside about 8 times in 10.
 
-# Both splits of the 2026 total are published, each under its own name (ADR-0014). The first is
-# the atlas default. A layer with `versions` becomes one layer per version listed.
+# Both splits of the 2026 total are built, each under its own name (ADR-0014). Only the official
+# one is public until the choice is made: two layers with the same question confuse. A layer with `versions` becomes one layer per version listed.
 versions:
   oficial:
     suffix: ""
@@ -37,6 +37,7 @@ versions:
       en: Every zone adds up to the official projection.
   viviendas:
     suffix: _viviendas
+    public: false
     column: _viv
     title: {es: "nuestra estimación por viviendas construidas", en: "our estimate from homes built"}
     note:
@@ -73,7 +74,7 @@ layers:
         es: El número de personas que el censo contó en esta manzana.
         en: The number of people the census counted in this block.
       caution:
-        es: Una manzana grande puede tener más gente solo por su tamaño. Mire también la densidad.
+        es: Una manzana grande puede tener más gente solo por su tamaño. Mira también la densidad.
         en: A large block can hold more people simply because it is large. Look at density too.
       headline: value
     review:
@@ -148,7 +149,7 @@ layers:
     plain:
       title: {es: "¿Cuánta gente vive aquí hoy?", en: "How many people live here today?"}
       about:
-        es: Una estimación para 2026. Lea el rango, no solo el número.
+        es: Una estimación para 2026. Lee el rango, no solo el número.
         en: An estimate for 2026. Read the range, not just the number.
       caution:
         es: No es un conteo. Las viviendas construidas sin registro no aparecen en el catastro.
@@ -275,6 +276,7 @@ layers:
     maxzoom: 13
 
   - id: poblacion_zonas_2026_viviendas
+    public: false
     year: 2026
     input: data/processed/2026/zonas.parquet
     filter: zonas
@@ -301,7 +303,7 @@ layers:
     plain:
       title: {es: "¿Cuánta gente vive en esta zona?", en: "How many people live in this zone?"}
       about:
-        es: Nuestra estimación. Compárela con la cifra oficial de la misma zona.
+        es: Nuestra estimación. Compárala con la cifra oficial de la misma zona.
         en: Our estimate. Compare it with the official figure for the same zone.
       caution:
         es: Las viviendas construidas sin registro no se ven, así que puede quedarse corta.

@@ -97,6 +97,7 @@ def _versiones(layer: dict, versions: dict) -> list[tuple[dict, None]]:
     for v in layer["versions"]:
         c, cfg = copy.deepcopy(layer), versions[v]
         c["id"] += cfg["suffix"]
+        c["public"] = cfg.get("public", True)
         c["title"] = {k: t.format(version=cfg["title"][k]) for k, t in c["title"].items()}
         c["method"] = {k: f"{cfg['note'][k].strip()} {t.strip()}" for k, t in c["method"].items()}
         c["values"] = {k: col.format(v=cfg["column"]) for k, col in c["values"].items()}

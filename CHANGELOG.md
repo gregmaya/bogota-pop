@@ -1,5 +1,11 @@
 # Changelog · Registro de cambios
 
+## v0.1.2 (2026-12-27)
+
+- Only the official 2026 version is public on the map for now. Our estimate from homes built is still made, but kept private until one is chosen. · Por ahora solo la versión oficial de 2026 es pública en el mapa. Nuestra estimación por viviendas construidas se sigue haciendo, pero queda privada hasta elegir una.
+- Map texts in Spanish now use "tú". · Los textos del mapa en español ahora usan "tú".
+- A test confirms that no value is published for places with fewer than 4 homes. No estimate changed. · Una prueba confirma que no se publica ningún valor donde hay menos de 4 viviendas. Ninguna estimación cambió.
+
 ## v0.1.1 (2026-12-27)
 
 - Both 2026 versions are now map layers, each named for what it is: the official projection, and our estimate from homes built. · Las dos versiones de 2026 son ahora capas, cada una con su nombre: la proyección oficial y nuestra estimación por viviendas construidas.

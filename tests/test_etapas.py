@@ -81,3 +81,19 @@ def test_colour_classes_start_at_zero_and_rise() -> None:
     c = etapas.cortes(pd.Series([0, 0, *range(1, 100)]), 8)
     assert c[0] == 0
     assert c == sorted(set(c))
+
+
+def test_only_one_2026_version_is_public() -> None:
+    cfg = yaml.safe_load(etapas.ETAPAS_YAML.read_text(encoding="utf-8"))
+    jobs = [c for layer in cfg["layers"] for c, _ in etapas._expandir(layer, cfg["versions"])]
+    private = {c["id"] for c in jobs if not c.get("public", True)}
+    assert private == {c["id"] for c in jobs if c["id"].endswith("_viviendas")}
+    assert len(private) == 3
+
+
+def test_places_with_few_homes_carry_no_value() -> None:
+    df = pd.DataFrame({"n": [12.0, 12.0, 0.0], "low": [8.0, 8.0, 0.0]})
+    out = etapas.proteger(df, pd.Series([3, 4, 0]), ["n", "low"])
+    assert out.loc[0].isna().all()
+    assert out.loc[1].notna().all()
+    assert out.loc[2].eq(0).all()
