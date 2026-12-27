@@ -27,6 +27,9 @@ Things to know
     - Predio has one row per property, with addresses and appraisal fields.
       Ingest keeps only the columns in ``PREDIO_COLUMNS``; the rest never
       reach data/interim.
+    - Predio repeats rows: 3,873,732 rows hold 3,029,846 distinct properties (``PRECHIP``),
+      mostly in non-condominium lots with several building parts. Count homes by distinct
+      ``PRECHIP``, never by rows.
     - The lot code has 12 characters and is named differently in each file:
       ``LOTCODIGO`` (Lote), ``LOTECODIGO`` (Construcción), ``USOCLOTE`` (Uso),
       ``BARMANPRE`` (Predio).
@@ -144,10 +147,39 @@ def convert_predio(raw: Path, out: Path) -> dict:
     }
 
 
+# ── December 2019 cut ─────────────────────────────────────────────────────────
+# The oldest Predio file online, and the closest to the 2018 census: almost every home in it
+# was built by 2018. Same table, older spelling of the field names (``PreChip``), plus fields
+# we never load (addresses). Used to calibrate the lot method against the census.
+PREDIO_2019_ID = "uaecd_predio_2019"
+PREDIO_2019_MEMBER = "Predio.csv"
+PREDIO_2019_COLUMNS = [
+    "Barmanpre",
+    "PreChip",
+    "PreClase",
+    "PreCUso",
+    "PreAUso",
+    "PreUVivien",
+    "PreVetustz",
+]
+
+
+def convert_predio_2019(raw: Path, out: Path) -> dict:
+    """Write the 2019 table to Parquet (all text), keeping only ``PREDIO_2019_COLUMNS``."""
+    import pandas as pd
+
+    stats = table_to_parquet(
+        raw, out, member=PREDIO_2019_MEMBER, columns=PREDIO_2019_COLUMNS, sep=";"
+    )
+    df = pd.read_parquet(out, columns=["PreChip", "PreUVivien"])
+    return {**stats, "viviendas_unicas": int(df.loc[df.PreUVivien.eq("S"), "PreChip"].nunique())}
+
+
 CONVERTERS = {
     LOTE_ID: convert_lote,
     CONSTRUCCION_ID: convert_construccion,
     MANZANA_ID: convert_manzana,
     USO_ID: convert_uso,
     PREDIO_ID: convert_predio,
+    PREDIO_2019_ID: convert_predio_2019,
 }

@@ -14,7 +14,7 @@ authors:
   - family-names: Maya
     given-names: Gregorio
     orcid: "https://orcid.org/0009-0002-8285-7253"
-version: 0.0.1
+version: 0.1.0
 license: MIT
 repository-code: "https://github.com/gregmaya/bogota-pop"
 keywords:
