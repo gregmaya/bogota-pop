@@ -1,5 +1,10 @@
 # Changelog · Registro de cambios
 
+## v0.1.3 (2026-12-27)
+
+- The zone layers explain why the official projection falls after 2025. · Las capas por zona explican por qué la proyección oficial baja después de 2025.
+- ADR-0016 records why we do not use the zone figures published on 15 December 2026: in the far north they contradict the 2018 census. No estimate changed. · El ADR-0016 explica por qué no usamos las cifras por zona publicadas el 15 de diciembre de 2026: en el extremo norte contradicen el censo de 2018. Ninguna estimación cambió.
+
 ## v0.1.2 (2026-12-27)
 
 - Only the official 2026 version is public on the map for now. Our estimate from homes built is still made, but kept private until one is chosen. · Por ahora solo la versión oficial de 2026 es pública en el mapa. Nuestra estimación por viviendas construidas se sigue haciendo, pero queda privada hasta elegir una.

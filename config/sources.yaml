@@ -194,6 +194,8 @@ sources:
     checks:
       - UPZ sum equals city total
       - 2024 ≈ 7,929,539
+      # A newer edition (DANE August 2025; zones published 15 December 2026) is not used for
+      # zones: see ADR-0016. File: 202611_upz_proyeccion_retroproyeccion_poblacion_2005_2035.xlsx
 
   sdp_upz:
     title: UPZ boundaries

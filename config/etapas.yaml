@@ -262,8 +262,14 @@ layers:
         es: La cifra oficial para el año elegido.
         en: The official figure for the chosen year.
       caution:
-        es: Cuanto más lejano el año, más ancho el rango.
-        en: The further ahead the year, the wider the range.
+        es: >-
+          La proyección sube hasta 2025 y luego baja un poco, sobre todo porque nacen menos niños.
+          En 2035 la ciudad seguiría teniendo más gente que en 2018. Cuanto más lejano el año, más
+          ancho el rango.
+        en: >-
+          The projection rises until 2025 and then falls slightly, mostly because fewer children are
+          born. In 2035 the city would still have more people than in 2018. The further ahead the
+          year, the wider the range.
       headline: value
       parameter: {es: "El año de la proyección.", en: "The year of the projection."}
     review:
