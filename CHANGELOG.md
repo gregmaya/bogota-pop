@@ -1,5 +1,9 @@
 # Changelog · Registro de cambios
 
+## v0.1.4 (2026-12-27)
+
+- The street step also writes a private table of which streets each census block's people live on, for project work. No published figure changed. · El paso de calles también escribe una tabla privada con las calles donde vive la gente de cada manzana censal, para uso en proyectos. Ninguna cifra publicada cambió.
+
 ## v0.1.3 (2026-12-27)
 
 - The zone layers explain why the official projection falls after 2025. · Las capas por zona explican por qué la proyección oficial baja después de 2025.

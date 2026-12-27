@@ -105,6 +105,12 @@ def run() -> dict:
     piezas = v[todas].mul(r["parte"].to_numpy(), axis=0).reset_index(drop=True)
     piezas["segment_id"] = r["segment_id"].to_numpy()
     piezas["zona"] = v["area_id"].map(a["zona"]).to_numpy()
+    # Which streets each block's people live on. Private: it stays with the lot tables.
+    piezas["area_id"] = v["area_id"].to_numpy()
+    por_manzana = piezas.groupby(["area_id", "segment_id"], as_index=False)["personas_2018"].sum()
+    por_manzana[por_manzana["personas_2018"].gt(0)].to_parquet(
+        private_dir(hoy) / "manzana_calle.parquet", index=False
+    )
     t = piezas.groupby("segment_id")[todas].sum()
     zona = (
         piezas.groupby(["segment_id", "zona"])[f"personas_{hoy}"].sum()
